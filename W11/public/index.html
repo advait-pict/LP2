@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Auth System</title>
+</head>
+
+<body>
+  <div style="display:flex; gap:200px; justify-content:center;">
+
+    <!-- REGISTER -->
+    <div>
+      <h1>🔐 Registration</h1>
+      <form onsubmit="register(event)">
+        <input type="text" id="name" placeholder="Name" required><br>
+        <input type="email" id="email" placeholder="Email" required><br>
+        <input type="text" id="mobile" placeholder="Mobile" required><br>
+        <input type="date" id="dob" required><br>
+        <input type="text" id="city" placeholder="City" required><br>
+        <input type="text" id="address" placeholder="Address" required><br>
+        <input type="text" id="username" placeholder="Username" required><br>
+        <input type="password" id="password" placeholder="Password" required><br>
+        <button type="submit">Register</button>
+      </form>
+    </div>
+
+    <!-- LOGIN -->
+    <div>
+      <h1>Login</h1>
+      <form onsubmit="login(event)">
+        <input type="text" id="loginUser" placeholder="Username" required><br>
+        <input type="password" id="loginPass" placeholder="Password" required><br>
+        <button type="submit">Login</button>
+      </form>
+    </div>
+
+  </div>
+
+<script>
+
+// -------- REGISTER (REAL AJAX) --------
+async function register(e) {
+  e.preventDefault();
+
+  const user = {
+    name: name.value.trim(),
+    email: email.value.trim(),
+    mobile: mobile.value.trim(),
+    dob: dob.value,
+    city: city.value.trim(),
+    address: address.value.trim(),
+    username: username.value.trim(),
+    password: password.value.trim()
+  };
+
+  // VALIDATION
+  if (!/^[a-zA-Z ]+$/.test(user.name)) {
+    alert("Invalid Name");
+    return;
+  }
+
+  if (!/^\d{10}$/.test(user.mobile)) {
+    alert("Mobile must be 10 digits");
+    return;
+  }
+
+  if (user.password.length < 6) {
+    alert("Password must be at least 6 characters");
+    return;
+  }
+
+  try {
+    const res = await fetch('/register', {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(user)
+    });
+
+    const data = await res.json();
+    alert(data.msg);
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// -------- LOGIN (REAL AJAX) --------
+async function login(e) {
+  e.preventDefault();
+
+  const data = {
+    username: loginUser.value.trim(),
+    password: loginPass.value.trim()
+  };
+
+  try {
+    const res = await fetch('/login', {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if (res.ok) {
+      alert("Login Successful!");
+      window.location.href = "users.html";
+    } else {
+      alert(result.msg);
+    }
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+</script>
+</body>
+</html>
